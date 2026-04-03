@@ -17,7 +17,7 @@ const chartData = [
 function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [apiKey, setApiKey] = useState('ind_geo_live_x89f7aBc23PkzL');
-  
+
   // Real stats state
   const [stats, setStats] = useState({ villages: 0, subdistricts: 0, districts: 0, states: 0, requests: 0 });
   const [loadingStats, setLoadingStats] = useState(true);
@@ -101,14 +101,14 @@ function App() {
               <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorRequests" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.8}/>
-                    <stop offset="95%" stopColor="var(--primary)" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.8} />
+                    <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1f2833" vertical={false} />
                 <XAxis dataKey="name" stroke="#c5c6c7" axisLine={false} tickLine={false} />
                 <YAxis stroke="#c5c6c7" axisLine={false} tickLine={false} />
-                <Tooltip 
+                <Tooltip
                   contentStyle={{ backgroundColor: 'rgba(11, 12, 16, 0.9)', border: '1px solid var(--primary)', borderRadius: '8px' }}
                   itemStyle={{ color: 'var(--primary)' }}
                 />
@@ -130,7 +130,7 @@ function App() {
               <button className="btn btn-secondary">View Access Logs</button>
             </div>
           </div>
-          
+
           <div className="action-card">
             <h3>Primary API Key</h3>
             <p style={{ color: 'var(--text-main)', marginBottom: '1rem', fontSize: '0.9rem' }}>
@@ -157,17 +157,17 @@ function App() {
           <MapPin size={28} />
           India GeoAPI
         </div>
-        
-        <a 
-          href="#" 
+
+        <a
+          href="#"
           className={`nav-item ${activeTab === 'dashboard' ? 'active' : ''}`}
           onClick={(e) => { e.preventDefault(); setActiveTab('dashboard'); }}
         >
           <Activity size={20} />
           Dashboard
         </a>
-        <a 
-          href="#" 
+        <a
+          href="#"
           className={`nav-item ${activeTab === 'explorer' ? 'active' : ''}`}
           onClick={(e) => { e.preventDefault(); setActiveTab('explorer'); }}
         >
