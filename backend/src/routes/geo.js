@@ -105,8 +105,7 @@ router.get('/villages/search', async (req, res) => {
         const villages = await req.prisma.village.findMany({
             where: {
                 name: {
-                    contains: q,
-                    mode: 'insensitive' // Requires PostgreSQL
+                    contains: q
                 }
             },
             take: parseInt(limit),
