@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Country {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique
+  name      String
+  states    State[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model State {
+  id              Int               @id @default(autoincrement())
+  code            String            @unique
+  name            String
+  countryId       Int
+  country         Country           @relation(fields: [countryId], references: [id])
+  districts       District[]
+  userStateAccess UserStateAccess[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+}
+
+model District {
+  id          Int           @id @default(autoincrement())
+  code        String
+  name        String
+  stateId     Int
+  state       State         @relation(fields: [stateId], references: [id])
+  subDistricts SubDistrict[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([stateId])
+}
+
+model SubDistrict {
+  id         Int        @id @default(autoincrement())
+  code       String
+  name       String
+  districtId Int
+  district   District   @relation(fields: [districtId], references: [id])
+  villages   Village[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@index([districtId])
+}
+
+model Village {
+  id            Int         @id @default(autoincrement())
+  code          String
+  name          String
+  subDistrictId Int
+  subDistrict   SubDistrict @relation(fields: [subDistrictId], references: [id])
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([subDistrictId])
+  // Trigram index usually requires raw SQL extension in Prisma, but we can define standard BTree index here and add gin trigram manually in migration.
+  @@index([name])
+}
+
+model User {
+  id              String            @id @default(uuid())
+  email           String            @unique
+  passwordHash    String
+  planType        PlanType          @default(FREE)
+  apiKeys         ApiKey[]
+  userStateAccess UserStateAccess[]
+  apiLogs         ApiLog[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+}
+
+enum PlanType {
+  FREE
+  PREMIUM
+  PRO
+  UNLIMITED
+}
+
+model ApiKey {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  secretHash  String
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  isActive    Boolean  @default(true)
+  apiLogs     ApiLog[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([key])
+}
+
+model UserStateAccess {
+  id        String   @id @default(uuid())
+  userId    String
+  stateId   Int
+  user      User     @relation(fields: [userId], references: [id])
+  state     State    @relation(fields: [stateId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, stateId])
+}
+
+model ApiLog {
+  id           String   @id @default(uuid())
+  endpoint     String
+  responseTime Int      // in ms
+  statusCode   Int
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  apiKeyId     String
+  apiKey       ApiKey   @relation(fields: [apiKeyId], references: [id])
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
+}
